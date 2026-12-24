@@ -168,6 +168,85 @@ async function showDetails(title){
 }
 $("search").addEventListener("input",e=>{query=e.target.value;render()});
 $("settingsBtn").onclick=()=>$("settings").classList.add("open");$("closeSettings").onclick=()=>$("settings").classList.remove("open");$("saveKey").onclick=()=>{apiKey=$("apiKey").value.trim();try{localStorage.setItem("omdbKey",apiKey);}catch(e){}posterCache={};$("settings").classList.remove("open");render()};$("apiKey").value=apiKey;
+
+let ownerAccessToken="";
+try{ownerAccessToken=sessionStorage.getItem("movieVaultOwnerToken")||"";}catch(e){}
+let editorMode=false;
+function updateEditorButton(){const b=$("editModeBtn");if(!b)return;b.textContent=editorMode?"✎ Manual edit: On":"✎ Manual edit: Off";b.style.borderColor=editorMode?"#e50914":"#394252";}
+async function signInOwner(){
+ const email=$("ownerLoginEmail").value.trim()||$("ownerEmail").value.trim();
+ const password=$("ownerLoginPassword").value||$("ownerPassword").value;
+ if(!email||!password)throw new Error("Enter the owner account email and password.");
+ const res=await fetch(SUPABASE_URL+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({email,password})});
+ const data=await res.json();if(!res.ok||!data.access_token)throw new Error(data.msg||data.message||"Sign-in failed.");
+ ownerAccessToken=data.access_token;try{sessionStorage.setItem("movieVaultOwnerToken",ownerAccessToken);}catch(e){}
+ $("ownerStatus").textContent="Signed in. Manual editing is available on this device for this browser session.";
+ $("ownerLoginPassword").value="";$("ownerPassword").value="";updateEditorButton();return ownerAccessToken;
+}
+$("ownerSignIn").onclick=async()=>{const b=$("ownerSignIn");b.disabled=true;$("ownerStatus").textContent="Signing in…";try{await signInOwner();}catch(e){$("ownerStatus").textContent=e.message;}finally{b.disabled=false;}};
+$("ownerSignOut").onclick=()=>{ownerAccessToken="";editorMode=false;try{sessionStorage.removeItem("movieVaultOwnerToken");}catch(e){}$("ownerStatus").textContent="Signed out. Manual editing is locked.";updateEditorButton();};
+$("editModeBtn").onclick=()=>{if(!ownerAccessToken){$("settings").classList.add("open");$("ownerStatus").textContent="Sign in with the Movie Vault owner account to enable editing.";return;}editorMode=!editorMode;updateEditorButton();if($("modal").classList.contains("open")){const heading=$("modalBody").querySelector(".detailinfo h2");if(heading){const row=(window.movieVaultRecords||[]).find(x=>x.title===heading.textContent);if(row)showDetails(row.title);}}};
+function renderMovieEditor(row){
+ if(!row)return;
+ const manual=(row.movie_data&&row.movie_data.manual)||{},tmdb=(row.movie_data&&row.movie_data.tmdb)||{};
+ $("editorMount").innerHTML=`<div class="editor-grid">
+ <label class="editor-field">Movie title<input id="edTitle" value="${escapeHtml(row.title)}"></label>
+ <label class="editor-field">Release year<input id="edYear" value="${escapeHtml(manual.year||((tmdb.release_date||"").slice(0,4)))}" placeholder="e.g. 2024"></label>
+ <label class="editor-field">Runtime (minutes)<input id="edRuntime" type="number" min="1" max="600" value="${escapeHtml(manual.runtime||tmdb.runtime||"")}" placeholder="e.g. 124"></label>
+ <label class="editor-field">Content rating<input id="edRating" value="${escapeHtml(manual.certification||tmdb.certification||"")}" placeholder="PG-13, R, TV-14…"></label>
+ <label class="editor-field full">Genres<input id="edGenres" value="${escapeHtml(manual.genres||((tmdb.genres||[]).join(", ")))}" placeholder="Action, Adventure, Comedy"></label>
+ <label class="editor-field full">Description<textarea id="edOverview">${escapeHtml(manual.overview||tmdb.overview||"")}</textarea></label>
+ <label class="editor-field full">Cast<input id="edCast" value="${escapeHtml(manual.cast||((tmdb.cast||[]).join(", ")))}" placeholder="Actor names, separated by commas"></label>
+ <label class="editor-field">Director<input id="edDirector" value="${escapeHtml(manual.director||tmdb.director||"")}"></label>
+ <label class="editor-field">Writers<input id="edWriters" value="${escapeHtml(manual.writers||((tmdb.writers||[]).join(", ")))}"></label>
+ <label class="editor-field full">Poster image URL<input id="edPosterUrl" value="${escapeHtml(manual.poster_url||"")}" placeholder="Paste a direct image URL (optional)"></label>
+ <label class="editor-field full">Or upload poster image<input id="edPosterFile" type="file" accept="image/jpeg,image/png,image/webp"></label>
+ </div><div class="editor-actions"><button id="saveMovieEdits">Save changes & sync</button><button id="cancelMovieEdits" style="background:#343d4c">Cancel</button></div><div id="editorStatus" class="editor-status" aria-live="polite">Changes save to the shared database and appear on your other devices after refresh.</div>`;
+ $("cancelMovieEdits").onclick=()=>{$("editorMount").innerHTML="";};
+ $("saveMovieEdits").onclick=async()=>{
+  const btn=$("saveMovieEdits"),status=$("editorStatus");btn.disabled=true;status.textContent="Saving changes…";
+  try{
+   if(!ownerAccessToken)throw new Error("Your editing session expired. Sign in again in Metadata setup.");
+   const file=$("edPosterFile").files[0];let posterUrl=$("edPosterUrl").value.trim();
+   if(file){
+    if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Use a JPG, PNG, or WebP image.");
+    if(file.size>10*1024*1024)throw new Error("Poster image must be 10 MB or smaller.");
+    const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg",path=row.id+"."+ext;
+    const upload=await fetch(SUPABASE_URL+"/storage/v1/object/movie-posters/"+path,{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+ownerAccessToken,"Content-Type":file.type,"x-upsert":"true"},body:file});
+    if(!upload.ok)throw new Error("Poster upload failed ("+upload.status+"): "+(await upload.text()).slice(0,180));
+    posterUrl=SUPABASE_URL+"/storage/v1/object/public/movie-posters/"+path+"?v="+Date.now();
+   }
+   const current=row.movie_data&&typeof row.movie_data==="object"?row.movie_data:{},currentManual=current.manual&&typeof current.manual==="object"?current.manual:{};
+   const manual={...currentManual,title:$("edTitle").value.trim()||row.title,year:$("edYear").value.trim(),runtime:$("edRuntime").value.trim(),certification:$("edRating").value.trim(),genres:$("edGenres").value.trim(),overview:$("edOverview").value.trim(),cast:$("edCast").value.trim(),director:$("edDirector").value.trim(),writers:$("edWriters").value.trim(),poster_url:posterUrl};
+   const oldTitle=row.title,updatedTitle=manual.title;
+   const patch=await fetch(SUPABASE_URL+"/rest/v1/movies?id=eq."+encodeURIComponent(row.id),{method:"PATCH",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+ownerAccessToken,"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify({title:updatedTitle,movie_data:{...current,manual},updated_at:new Date().toISOString()})});
+   if(!patch.ok)throw new Error("Database save failed ("+patch.status+"): "+(await patch.text()).slice(0,180));
+   row.title=updatedTitle;row.movie_data={...current,manual};
+   const idx=titles.indexOf(oldTitle);if(idx>=0)titles[idx]=updatedTitle;
+   status.textContent="Saved! Reloading the shared collection…";
+   await loadSharedMovies();await showDetails(updatedTitle);
+  }catch(e){status.textContent=e.message||"Could not save changes.";}
+  finally{btn.disabled=false;}
+ };
+}
+async function refreshMovieDetails(){
+ const status=$("detailsStatus"),button=$("refreshDetails");if(!ownerAccessToken){status.textContent="Sign in with the owner account first.";return;}
+ button.disabled=true;let offset=0,total=0,enriched=0,notFound=0,failed=0;
+ try{
+  while(true){
+   status.textContent="Refreshing TMDB details… "+total+" movies checked; "+enriched+" updated.";
+   const res=await fetch(SUPABASE_URL+"/functions/v1/refresh-movie-details",{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+ownerAccessToken,"Content-Type":"application/json"},body:JSON.stringify({offset,limit:10})});
+   const data=await res.json();if(!res.ok)throw new Error(data.error||"TMDB detail refresh failed.");
+   total+=data.processed||0;enriched+=data.enriched||0;notFound+=data.notFound||0;failed+=data.failed||0;
+   if(data.errors&&data.errors.length)console.warn("TMDB detail refresh warnings:",data.errors);
+   if(data.done||data.nextOffset===null)break;offset=data.nextOffset;
+  }
+  status.textContent="Finished. Checked "+total+" movies; saved details for "+enriched+"; no match for "+notFound+"; errors "+failed+".";
+  await loadSharedMovies();
+ }catch(e){status.textContent="Refresh stopped: "+e.message;}
+ finally{button.disabled=false;}
+}
+$("refreshDetails").onclick=refreshMovieDetails;
 async function importTmdbCollection(){const status=$("importStatus"),button=$("importTmdb"),email=$("ownerEmail").value.trim(),password=$("ownerPassword").value;if(!email||!password){status.textContent="Enter the Movie Vault account email and password.";return;}button.disabled=true;status.textContent="Signing in securely…";try{const auth=await fetch(SUPABASE_URL+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({email,password})});const authData=await auth.json();if(!auth.ok||!authData.access_token)throw new Error(authData.msg||authData.message||"Sign-in failed. Check the account details.");let offset=0,total=0,matched=0,notFound=0,already=0;while(true){status.textContent=`Importing TMDB posters… ${total} movies checked, ${matched} matched.`;const response=await fetch(SUPABASE_URL+"/functions/v1/import-movie-posters",{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+authData.access_token,"Content-Type":"application/json"},body:JSON.stringify({offset,limit:10})});const result=await response.json();if(!response.ok)throw new Error(result.error||"The poster importer returned an error.");total+=result.processed||0;matched+=result.matched||0;notFound+=result.notFound||0;already+=result.alreadyHadPoster||0;if(result.errors&&result.errors.length)console.warn("TMDB import warnings:",result.errors);if(result.done||result.nextOffset===null)break;offset=result.nextOffset;}status.textContent=`Import complete. Checked ${total} movies; saved ${matched} new posters; ${already} already had posters; ${notFound} had no TMDB match. Reloading your collection…`;await loadSharedMovies();}catch(error){status.textContent="Import stopped: "+(error&&error.message?error.message:"Unknown error");}finally{button.disabled=false;}}
 $("importTmdb").onclick=importTmdbCollection;
 $("close").onclick=()=>$("modal").classList.remove("open");$("modal").onclick=e=>{if(e.target===$("modal"))$("modal").classList.remove("open")};$("settings").onclick=e=>{if(e.target===$("settings"))$("settings").classList.remove("open")};
