@@ -16,7 +16,7 @@ main{padding:28px clamp(16px,4vw,56px) 70px}.hero{background-size:cover;backgrou
 .modal{position:fixed;inset:0;z-index:30;background:#000b;display:none;align-items:center;justify-content:center;padding:18px}.modal.open{display:flex}.dialog{width:min(760px,100%);max-height:90vh;overflow:auto;background:#171d27;border:1px solid #3a4352;border-radius:14px;box-shadow:0 25px 90px #000b}.detailtop{display:grid;grid-template-columns:190px 1fr;gap:24px;padding:25px}.detailposter{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:8px;background:#27354b}.detailinfo h2{font-size:29px;line-height:1.1;margin:4px 0 12px}.meta{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 17px}.pill{border:1px solid #505b6c;border-radius:5px;padding:4px 8px;color:#e5e9ef;font-size:12px}.overview{color:#c4ccda;line-height:1.65}.close{float:right;margin:13px 15px 0 0;border:0;background:#303846;color:white;border-radius:50%;width:32px;height:32px;cursor:pointer}.source-note{padding:0 25px 22px;color:#8f9aab;font-size:11px}.settings{padding:25px}.settings h2{margin-top:0}.settings input{width:100%;background:#0e131c;border:1px solid #3b4656;border-radius:7px;padding:12px;color:white}.settings button{margin-top:12px;background:var(--red);color:white;border:0;border-radius:7px;padding:10px 15px;font-weight:700;cursor:pointer}.settings p{color:#adb7c6;font-size:13px}.notice{color:#ffcf75!important}.editor-panel{padding:18px 25px 25px;border-top:1px solid var(--line)}.editor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.editor-field{display:flex;flex-direction:column;gap:5px;color:#b9c3d2;font-size:12px}.editor-field.full{grid-column:1/-1}.editor-field input,.editor-field textarea{width:100%;background:#0e131c;border:1px solid #3b4656;border-radius:7px;padding:10px;color:white;font:inherit}.editor-field textarea{min-height:78px;resize:vertical}.editor-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.editor-actions button{background:var(--red);color:white;border:0;border-radius:7px;padding:10px 15px;font-weight:700;cursor:pointer}.editor-status{color:#b9c3d2;font-size:12px;margin-top:9px}@media(max-width:650px){.editor-grid{grid-template-columns:1fr}.editor-field.full{grid-column:auto}}
 @media(max-width:650px){header{gap:10px;flex-wrap:wrap}.logo{font-size:18px}.searchwrap{order:3;flex-basis:100%;max-width:none}.header-actions{margin-left:auto}.hero{padding:24px;min-height:210px}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 9px}.detailtop{grid-template-columns:110px 1fr;gap:15px;padding:17px}.detailinfo h2{font-size:21px}.detailposter{margin-top:4px}}
 </style></head><body>
-<header><div class="logo"><b>MOVIE</b> VAULT</div><div class="searchwrap"><span class="searchicon">⌕</span><input id="search" placeholder="Search titles, franchises, or ideas like superhero…" autocomplete="off"></div><div class="header-actions"><button class="keybtn" id="editModeBtn">✎ Manual edit: Off</button><button class="keybtn" id="settingsBtn">⚙ Metadata setup</button></div></header>
+<header><div class="logo"><b>MOVIE</b> VAULT</div><div class="searchwrap"><span class="searchicon">⌕</span><input id="search" placeholder="Search titles, franchises, or ideas like superhero…" autocomplete="off"></div><div class="header-actions"><button class="keybtn" id="editModeBtn">✎ Manual edit: Off</button><button class="keybtn" id="addMovieBtn" style="display:none">＋ Add movie</button><button class="keybtn" id="settingsBtn">⚙ Metadata setup</button></div></header>
 <main>
 <section class="hero" id="hero"><div class="hero-content"><div class="eyebrow">Your movie collection</div><h1 id="heroTitle">Pick your next movie night.</h1><p>Browse your collection by genre, search a franchise, or explore what is on your shelf.</p><div class="stats"><span><strong id="count">—</strong> titles</span><span>One shared collection</span><span>Ready for movie night</span></div><div class="hero-slide-label" id="heroSlideLabel">A look through your collection</div><div class="hero-slide-dots" id="heroSlideDots" aria-hidden="true"></div></div></section>
 <div class="toolbar"><h2 id="resultsTitle">Browse your collection</h2><div class="filters" id="filters"></div></div>
@@ -172,7 +172,7 @@ $("settingsBtn").onclick=()=>$("settings").classList.add("open");$("closeSetting
 let ownerAccessToken="";
 try{ownerAccessToken=sessionStorage.getItem("movieVaultOwnerToken")||"";}catch(e){}
 let editorMode=false;
-function updateEditorButton(){const b=$("editModeBtn");if(!b)return;b.textContent=editorMode?"✎ Manual edit: On":"✎ Manual edit: Off";b.style.borderColor=editorMode?"#e50914":"#394252";}
+function updateEditorButton(){const b=$("editModeBtn"),a=$("addMovieBtn");if(!b)return;b.textContent=editorMode?"✎ Manual edit: On":"✎ Manual edit: Off";b.style.borderColor=editorMode?"#e50914":"#394252";if(a)a.style.display=editorMode&&ownerAccessToken?"inline-block":"none";}
 async function signInOwner(){
  const email=$("ownerLoginEmail").value.trim()||$("ownerEmail").value.trim();
  const password=$("ownerLoginPassword").value||$("ownerPassword").value;
@@ -186,7 +186,7 @@ async function signInOwner(){
 $("ownerSignIn").onclick=async()=>{const b=$("ownerSignIn");b.disabled=true;$("ownerStatus").textContent="Signing in…";try{await signInOwner();}catch(e){$("ownerStatus").textContent=e.message;}finally{b.disabled=false;}};
 $("ownerSignOut").onclick=()=>{ownerAccessToken="";editorMode=false;try{sessionStorage.removeItem("movieVaultOwnerToken");}catch(e){}$("ownerStatus").textContent="Signed out. Manual editing is locked.";updateEditorButton();};
 $("editModeBtn").onclick=()=>{if(!ownerAccessToken){$("settings").classList.add("open");$("ownerStatus").textContent="Sign in with the Movie Vault owner account to enable editing.";return;}editorMode=!editorMode;updateEditorButton();if($("modal").classList.contains("open")){const heading=$("modalBody").querySelector(".detailinfo h2");if(heading){const row=(window.movieVaultRecords||[]).find(x=>x.title===heading.textContent);if(row)showDetails(row.title);}}};
-function renderMovieEditor(row){
+function renderMovieEditor(row,isNew=false){
  if(!row)return;
  const manual=(row.movie_data&&row.movie_data.manual)||{},tmdb=(row.movie_data&&row.movie_data.tmdb)||{};
  $("editorMount").innerHTML=`<div class="editor-grid">
@@ -201,7 +201,7 @@ function renderMovieEditor(row){
  <label class="editor-field">Writers<input id="edWriters" value="${escapeHtml(manual.writers||((tmdb.writers||[]).join(", ")))}"></label>
  <label class="editor-field full">Poster image URL<input id="edPosterUrl" value="${escapeHtml(manual.poster_url||"")}" placeholder="Paste a direct image URL (optional)"></label>
  <label class="editor-field full">Or upload poster image<input id="edPosterFile" type="file" accept="image/jpeg,image/png,image/webp"></label>
- </div><div class="editor-actions"><button id="saveMovieEdits">Save changes & sync</button><button id="cancelMovieEdits" style="background:#343d4c">Cancel</button></div><div id="editorStatus" class="editor-status" aria-live="polite">Changes save to the shared database and appear on your other devices after refresh.</div>`;
+ </div><div class="editor-actions"><button id="saveMovieEdits">Save changes & sync</button>${isNew?"":'<button id="deleteMovieEdits" style="background:#7d2028">Delete movie</button>'}<button id="cancelMovieEdits" style="background:#343d4c">Cancel</button></div><div id="editorStatus" class="editor-status" aria-live="polite">Changes save to the shared database and appear on your other devices after refresh.</div>`;
  $("cancelMovieEdits").onclick=()=>{$("editorMount").innerHTML="";};
  $("saveMovieEdits").onclick=async()=>{
   const btn=$("saveMovieEdits"),status=$("editorStatus");btn.disabled=true;status.textContent="Saving changes…";
@@ -219,8 +219,11 @@ function renderMovieEditor(row){
    const current=row.movie_data&&typeof row.movie_data==="object"?row.movie_data:{},currentManual=current.manual&&typeof current.manual==="object"?current.manual:{};
    const manual={...currentManual,title:$("edTitle").value.trim()||row.title,year:$("edYear").value.trim(),runtime:$("edRuntime").value.trim(),certification:$("edRating").value.trim(),genres:$("edGenres").value.trim(),overview:$("edOverview").value.trim(),cast:$("edCast").value.trim(),director:$("edDirector").value.trim(),writers:$("edWriters").value.trim(),poster_url:posterUrl};
    const oldTitle=row.title,updatedTitle=manual.title;
-   const patch=await fetch(SUPABASE_URL+"/rest/v1/movies?id=eq."+encodeURIComponent(row.id),{method:"PATCH",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+ownerAccessToken,"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify({title:updatedTitle,movie_data:{...current,manual},updated_at:new Date().toISOString()})});
-   if(!patch.ok)throw new Error("Database save failed ("+patch.status+"): "+(await patch.text()).slice(0,180));
+   if(!updatedTitle)throw new Error("Enter a movie title before saving.");
+   const payload={id:row.id,title:updatedTitle,movie_data:{...current,manual},updated_at:new Date().toISOString()};
+   const endpoint=SUPABASE_URL+"/rest/v1/movies"+(isNew?"":"?id=eq."+encodeURIComponent(row.id));
+   const save=await fetch(endpoint,{method:isNew?"POST":"PATCH",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+ownerAccessToken,"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify(isNew?payload:{title:updatedTitle,movie_data:{...current,manual},updated_at:payload.updated_at})});
+   if(!save.ok)throw new Error("Database save failed ("+save.status+"): "+(await save.text()).slice(0,180));
    row.title=updatedTitle;row.movie_data={...current,manual};
    const idx=titles.indexOf(oldTitle);if(idx>=0)titles[idx]=updatedTitle;
    status.textContent="Saved! Reloading the shared collection…";
@@ -228,7 +231,22 @@ function renderMovieEditor(row){
   }catch(e){status.textContent=e.message||"Could not save changes.";}
   finally{btn.disabled=false;}
  };
+ const deleteButton=$("deleteMovieEdits");if(deleteButton)deleteButton.onclick=async()=>{
+  if(!ownerAccessToken){status.textContent="Sign in again to delete movies.";return;}
+  if(!confirm("Delete “"+row.title+"” from the shared Movie Vault? This cannot be undone."))return;
+  deleteButton.disabled=true;status.textContent="Deleting movie…";
+  try{const del=await fetch(SUPABASE_URL+"/rest/v1/movies?id=eq."+encodeURIComponent(row.id),{method:"DELETE",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+ownerAccessToken}});if(!del.ok)throw new Error("Delete failed ("+del.status+"): "+(await del.text()).slice(0,160));$("modal").classList.remove("open");await loadSharedMovies();}
+  catch(e){status.textContent=e.message||"Could not delete this movie.";deleteButton.disabled=false;}
+ };
 }
+function showNewMovieEditor(){
+ if(!ownerAccessToken||!editorMode)return;
+ const id="mv-manual-"+(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2));
+ const row={id,title:"",movie_data:{}};
+ $("modal").classList.add("open");$("modalBody").innerHTML='<div class="editor-panel"><h2>Add a movie to Movie Vault</h2><p class="overview">Enter the title and any details you already know. You can add or replace the poster now or edit it later.</p><div id="editorMount"></div></div>';
+ renderMovieEditor(row,true);
+}
+$("addMovieBtn").onclick=showNewMovieEditor;
 async function refreshMovieDetails(){
  const status=$("detailsStatus"),button=$("refreshDetails");if(!ownerAccessToken){status.textContent="Sign in with the owner account first.";return;}
  button.disabled=true;let offset=0,total=0,enriched=0,notFound=0,failed=0;
