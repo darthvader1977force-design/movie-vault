@@ -114,7 +114,8 @@ function render(){
   }
 }
 function savedRecord(title){return (window.movieVaultRecords||[]).find(x=>x.title===title)||null}
-function savedTmdb(title){const row=savedRecord(title);return row&&row.movie_data&&row.movie_data.tmdb?row.movie_data.tmdb:null}\nfunction savedManual(title){const row=savedRecord(title);return row&&row.movie_data&&row.movie_data.manual?row.movie_data.manual:null}
+function savedTmdb(title){const row=savedRecord(title);return row&&row.movie_data&&row.movie_data.tmdb?row.movie_data.tmdb:null}
+function savedManual(title){const row=savedRecord(title);return row&&row.movie_data&&row.movie_data.manual?row.movie_data.manual:null}
 function tmdbImage(path,size="w500"){return path?"https://image.tmdb.org/t/p/"+size+path:null}
 function renderSection(heading,items){
   const sec=document.createElement("section");sec.className="section";
