@@ -84,45 +84,8 @@ main{position:relative}
 .preview-ribbon{background:linear-gradient(90deg,#123e70 0%,#f1eee6 50%,#a51f35 100%)!important;color:#10213a!important;text-shadow:none!important;border-bottom:1px solid #fff8}
 @media(max-width:650px){.hero:after{width:125px!important;height:125px!important;right:-8px!important;top:70px!important}.hero:before{right:4%;font-size:14px;letter-spacing:5px}}
 
-
-/* LIBERTY VAULT — Statue of Liberty + F-22 cinematic concept */
-:root{--bg:#07152c;--panel:#112847;--muted:#bdcce0;--text:#fff;--line:#456486}
-html,body{background:#06142b!important}
-body{background:
- radial-gradient(ellipse at 14% 10%,rgba(43,117,184,.48),transparent 37%),
- radial-gradient(ellipse at 88% 30%,rgba(190,43,57,.28),transparent 34%),
- linear-gradient(145deg,#06142b 0%,#102e55 53%,#08172f 100%)!important}
-header{background:rgba(4,16,36,.96)!important;border-bottom:2px solid #c43b4b!important}
-.logo{font-size:23px;letter-spacing:1.1px;text-transform:uppercase}
-.logo b{color:#e74b59!important}
-.preview-ribbon{background:linear-gradient(90deg,#0b2c52 0%,#f2eee4 50%,#b52d42 100%)!important;color:#0b2340!important}
-.hero{min-height:315px!important;isolation:isolate;background:
- linear-gradient(90deg,rgba(4,15,33,.96) 0%,rgba(5,24,49,.83) 47%,rgba(7,24,48,.24) 100%),
- radial-gradient(ellipse at 78% 30%,#789bb9 0%,#294d73 28%,#112d50 62%,#08172e 100%)!important;
- border:1px solid #b6d5f477!important;box-shadow:0 20px 60px #0009!important}
-.hero:before{content:"🗽"!important;position:absolute;z-index:0;right:19%;top:12px;left:auto;width:auto;height:auto;color:#d6e4f2;opacity:.62;font-size:clamp(115px,19vw,220px);line-height:1;text-shadow:0 8px 35px #0009;filter:drop-shadow(0 0 18px #a9d5ff44)}
-.hero:after{content:"✈︎"!important;position:absolute;z-index:0;right:4%;top:36px;width:auto!important;height:auto!important;border:0!important;border-radius:0!important;transform:rotate(-12deg)!important;color:#f4f7fc;opacity:.78;font-size:clamp(76px,12vw,142px);line-height:1;text-shadow:0 8px 28px #000b!important;box-shadow:none!important}
-.hero-content{z-index:2!important;max-width:650px}
-.eyebrow{color:#ff9ba4!important;letter-spacing:2.4px}
-.hero h1{text-shadow:0 3px 20px #000b}
-.hero p{color:#e0e9f5}
-.hero-slide-label{background:#071a35dd!important;border-color:#d5e5ff88!important}
-.toolbar h2,.section-head h3{color:#f8fbff}
-.chip{background:#102c4d!important;border-color:#6383a7!important;color:#edf5ff!important}
-.chip.active{background:#f4efe5!important;color:#102541!important}
-.keybtn,.clearbtn{background:#12365e!important;border-color:#7898bd!important}
-.poster{border-color:#d9e9fa55!important}
-.dialog{background:#102746!important;border-color:#7898bd!important}
-.settings input,.editor-field input,.editor-field textarea{background:#071b35!important;border-color:#5d7fa5!important}
-@media(max-width:650px){
- .hero{min-height:255px!important}
- .hero:before{right:12%;top:25px;font-size:118px}
- .hero:after{right:2%;top:32px;font-size:72px}
- .logo{font-size:18px;letter-spacing:.5px}
-}
-
 </style></head><body>
-<div class="preview-ribbon">LIBERTY EDITION · TEST ONLY — ORIGINAL MOVIE VAULT UNCHANGED</div>
+<div class="preview-ribbon">AMERICANA EDITION · TEST ONLY — ORIGINAL LIBERTY VAULT UNCHANGED</div>
 <header><div class="logo"><b>MOVIE</b> VAULT</div><div class="searchwrap"><span class="searchicon">⌕</span><input id="search" placeholder="Search titles, franchises, or ideas like superhero…" autocomplete="off"></div><div class="header-actions"><button class="keybtn" id="editModeBtn">✎ Manual edit: Off</button><button class="keybtn" id="addMovieBtn" style="display:none">＋ Add movie</button><button class="keybtn" id="settingsBtn">⚙ Metadata setup</button></div></header>
 <main>
 <section class="hero" id="hero"><div class="hero-content"><div class="eyebrow">Your movie collection</div><h1 id="heroTitle">Pick your next movie night.</h1><p>Browse your collection by genre, search a franchise, or explore what is on your shelf.</p><div class="stats"><span><strong id="count">—</strong> titles</span><span>One shared collection</span><span>Ready for movie night</span></div><div class="hero-slide-label" id="heroSlideLabel">A look through your collection</div><div class="hero-slide-dots" id="heroSlideDots" aria-hidden="true"></div></div></section>
@@ -387,8 +350,13 @@ async function setHeroSlide(index){
  $("heroTitle").textContent=title;
  $("heroSlideLabel").textContent="Featured from your shelf";
  $("heroSlideDots").innerHTML=heroSlides.map((_,i)=>'<span class="hero-slide-dot '+(i===heroSlideIndex?"active":"")+'"></span>').join("");
- $("hero").style.backgroundImage="linear-gradient(90deg,#0c111bf2 0%,#0c111bba 48%,#0c111b55 100%),radial-gradient(ellipse at 75% 30%,#713b31 0,#263b5b 32%,#101827 72%)";
- if(apiKey){try{const item=await omdbSearch(title);if(item&&item.Poster&&item.Poster!=="N/A"&&title===heroSlides[heroSlideIndex])$("hero").style.backgroundImage='linear-gradient(90deg,#0c111bf2 0%,#0c111bba 48%,#0c111b55 100%),url("'+item.Poster.replace(/"/g,"\\\"")+'")';}catch(e){}}
+ const manual=savedManual(title)||{},tmdb=savedTmdb(title)||{};
+ let imageUrl=manual.poster_url||(tmdb.poster_path?tmdbImage(tmdb.poster_path):"");
+ if(!imageUrl&&apiKey){try{const item=await omdbSearch(title);if(item&&item.Poster&&item.Poster!=="N/A")imageUrl=item.Poster;}catch(e){}}
+ if(title!==heroSlides[heroSlideIndex])return;
+ const overlay="linear-gradient(90deg,rgba(5,15,31,.94) 0%,rgba(5,18,37,.72) 48%,rgba(5,18,37,.20) 100%)";
+ $("hero").style.backgroundImage=imageUrl?overlay+',url('+JSON.stringify(imageUrl)+')':overlay+',radial-gradient(ellipse at 75% 30%,#365b80 0,#1b3555 38%,#101827 78%)';
+ $("hero").style.backgroundSize="cover";$("hero").style.backgroundPosition="center";
 }
 function startHeroSlideshow(){
  if(!titles.length)return;
