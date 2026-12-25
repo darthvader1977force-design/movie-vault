@@ -8,7 +8,8 @@ header{position:sticky;top:0;z-index:10;background:#090b10ed;backdrop-filter:blu
 .logo{font-size:21px;font-weight:900;letter-spacing:-.8px;white-space:nowrap}.logo b{color:var(--red)}
 .searchwrap{flex:1;max-width:650px;position:relative}.searchwrap input{width:100%;background:#1a202b;border:1px solid #343d4c;border-radius:8px;padding:12px 15px 12px 42px;color:white;font-size:15px;outline:none}.searchwrap input:focus{border-color:#8994a6}.searchicon{position:absolute;left:14px;top:10px;font-size:19px;color:#9aa4b5}
 .header-actions{margin-left:auto;display:flex;gap:9px;align-items:center}.keybtn,.clearbtn{border:1px solid #394252;color:#e9edf5;background:#171d27;border-radius:7px;padding:10px 12px;cursor:pointer}
-main{padding:28px clamp(16px,4vw,56px) 70px}.hero{background-size:cover;background-position:center;transition:background-image .45s ease;min-height:245px;border-radius:14px;padding:34px;display:flex;align-items:end;background:linear-gradient(90deg,#0c111bdc,#0c111b55),radial-gradient(ellipse at 75% 30%,#713b31 0,#263b5b 32%,#101827 72%);position:relative;overflow:hidden}.hero:after{content:"";position:absolute;right:8%;top:-60px;width:260px;height:360px;border:1px solid #ffffff22;transform:rotate(23deg);box-shadow:0 0 0 28px #ffffff08,0 0 0 58px #ffffff06}.hero-content{position:relative;z-index:1;max-width:650px}.eyebrow{color:#ff777d;text-transform:uppercase;letter-spacing:2px;font-size:11px;font-weight:800}.hero h1{font-size:clamp(30px,5vw,48px);line-height:1.03;margin:9px 0}.hero p{color:#c4ccda;max-width:580px;margin:0}.stats{display:flex;gap:18px;margin-top:18px;color:#d4d9e2;font-size:13px}.stats strong{color:white}
+main{padding:28px clamp(16px,4vw,56px) 70px}.hero{background-size:cover;background-position:center;transition:background-image .45s ease;min-height:245px;border-radius:14px;padding:34px;display:flex;align-items:end;background:linear-gradient(90deg,#0c111bdc,#0c111b55),radial-gradient(ellipse at 75% 30%,#713b31 0,#263b5b 32%,#101827 72%);position:relative;overflow:hidden}.hero:after{content:"";position:absolute;right:8%;top:-60px;width:260px;height:360px;border:1px solid #ffffff22;transform:rotate(23deg);box-shadow:0 0 0 28px #ffffff08,0 0 0 58px #ffffff06}
+.hero-poster{position:absolute;right:5%;bottom:0;height:94%;max-width:38%;width:auto;object-fit:contain;z-index:0;filter:drop-shadow(0 12px 24px #000b);display:none;pointer-events:none}.hero-content{z-index:2}@media(max-width:650px){.hero-poster{right:0;height:72%;max-width:48%;opacity:.68}.hero{padding:24px 20px;min-height:230px}.hero-content{max-width:75%}}.hero-content{position:relative;z-index:1;max-width:650px}.eyebrow{color:#ff777d;text-transform:uppercase;letter-spacing:2px;font-size:11px;font-weight:800}.hero h1{font-size:clamp(30px,5vw,48px);line-height:1.03;margin:9px 0}.hero p{color:#c4ccda;max-width:580px;margin:0}.stats{display:flex;gap:18px;margin-top:18px;color:#d4d9e2;font-size:13px}.stats strong{color:white}
 .hero-slide-label{display:inline-block;margin-top:13px;padding:5px 9px;border:1px solid #ffffff35;border-radius:5px;background:#090b1088;color:#e8edf6;font-size:11px;letter-spacing:.4px}.hero-slide-dots{display:flex;gap:6px;margin-top:12px}.hero-slide-dot{width:7px;height:7px;border-radius:50%;background:#ffffff55}.hero-slide-dot.active{background:#fff;width:19px;border-radius:5px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:27px 0 12px;flex-wrap:wrap}.toolbar h2{font-size:21px;margin:0}.filters{display:flex;gap:7px;flex-wrap:wrap}.chip{border:1px solid #303846;background:#141a24;color:#c6ceda;padding:7px 12px;border-radius:999px;cursor:pointer;font-size:12px}.chip.active{background:#f2f4f8;color:#10131a;border-color:#f2f4f8;font-weight:700}
 .section{margin-top:30px}.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}.section-head h3{font-size:18px;margin:0}.section-head span{color:var(--muted);font-size:12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:17px 13px}
@@ -88,7 +89,7 @@ main{position:relative}
 <div class="preview-ribbon">AMERICANA EDITION · TEST ONLY — ORIGINAL LIBERTY VAULT UNCHANGED</div>
 <header><div class="logo"><b>MOVIE</b> VAULT</div><div class="searchwrap"><span class="searchicon">⌕</span><input id="search" placeholder="Search titles, franchises, or ideas like superhero…" autocomplete="off"></div><div class="header-actions"><button class="keybtn" id="editModeBtn">✎ Manual edit: Off</button><button class="keybtn" id="addMovieBtn" style="display:none">＋ Add movie</button><button class="keybtn" id="settingsBtn">⚙ Metadata setup</button></div></header>
 <main>
-<section class="hero" id="hero"><div class="hero-content"><div class="eyebrow">Your movie collection</div><h1 id="heroTitle">Pick your next movie night.</h1><p>Browse your collection by genre, search a franchise, or explore what is on your shelf.</p><div class="stats"><span><strong id="count">—</strong> titles</span><span>One shared collection</span><span>Ready for movie night</span></div><div class="hero-slide-label" id="heroSlideLabel">A look through your collection</div><div class="hero-slide-dots" id="heroSlideDots" aria-hidden="true"></div></div></section>
+<section class="hero" id="hero"><img id="heroPoster" class="hero-poster" alt="" aria-hidden="true"><div class="hero-content"><div class="eyebrow">Your movie collection</div><h1 id="heroTitle">Pick your next movie night.</h1><p>Browse your collection by genre, search a franchise, or explore what is on your shelf.</p><div class="stats"><span><strong id="count">—</strong> titles</span><span>One shared collection</span><span>Ready for movie night</span></div><div class="hero-slide-label" id="heroSlideLabel">A look through your collection</div><div class="hero-slide-dots" id="heroSlideDots" aria-hidden="true"></div></div></section>
 <div class="toolbar"><h2 id="resultsTitle">Browse your collection</h2><div class="filters" id="filters"></div></div>
 <div id="content"></div>
 </main>
@@ -351,16 +352,24 @@ async function setHeroSlide(index){
  $("heroSlideLabel").textContent="Featured from your shelf";
  $("heroSlideDots").innerHTML=heroSlides.map((_,i)=>'<span class="hero-slide-dot '+(i===heroSlideIndex?"active":"")+'"></span>').join("");
  const manual=savedManual(title)||{},tmdb=savedTmdb(title)||{};
- let imageUrl=manual.poster_url||(tmdb.poster_path?tmdbImage(tmdb.poster_path):"");
- if(!imageUrl&&apiKey){try{const item=await omdbSearch(title);if(item&&item.Poster&&item.Poster!=="N/A")imageUrl=item.Poster;}catch(e){}}
- if(title!==heroSlides[heroSlideIndex])return;
+ const urls=[manual.poster_url,tmdb.poster_path?tmdbImage(tmdb.poster_path):""].filter((url,i,a)=>url&&a.indexOf(url)===i);
+ const poster=$("heroPoster");
+ poster.style.display="none";poster.removeAttribute("src");poster.onerror=null;poster.onload=null;
+ let next=0;
+ const tryPoster=()=>{
+  if(next>=urls.length){poster.style.display="none";return;}
+  poster.onload=()=>{if(title===heroSlides[heroSlideIndex])poster.style.display="block";};
+  poster.onerror=()=>{if(title===heroSlides[heroSlideIndex])tryPoster();};
+  poster.src=urls[next++];
+ };
+ tryPoster();
  const overlay="linear-gradient(90deg,rgba(5,15,31,.94) 0%,rgba(5,18,37,.72) 48%,rgba(5,18,37,.20) 100%)";
- $("hero").style.backgroundImage=imageUrl?overlay+',url('+JSON.stringify(imageUrl)+')':overlay+',radial-gradient(ellipse at 75% 30%,#365b80 0,#1b3555 38%,#101827 78%)';
+ $("hero").style.backgroundImage=overlay+",radial-gradient(ellipse at 75% 30%,#365b80 0,#1b3555 38%,#101827 78%)";
  $("hero").style.backgroundSize="cover";$("hero").style.backgroundPosition="center";
 }
 function startHeroSlideshow(){
  if(!titles.length)return;
- const pool=[...titles];
+ const pool=titles.filter(title=>{const manual=savedManual(title)||{},tmdb=savedTmdb(title)||{};return !!(manual.poster_url||(tmdb.poster_path&&tmdbImage(tmdb.poster_path)));});if(!pool.length)pool.push(...titles);
  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
  heroSlides=pool.slice(0,5);heroSlideIndex=0;setHeroSlide(0);
  if(heroSlideTimer)clearInterval(heroSlideTimer);
