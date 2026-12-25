@@ -281,8 +281,13 @@ async function setHeroSlide(index){
  $("heroTitle").textContent=title;
  $("heroSlideLabel").textContent="Featured from your shelf";
  $("heroSlideDots").innerHTML=heroSlides.map((_,i)=>'<span class="hero-slide-dot '+(i===heroSlideIndex?"active":"")+'"></span>').join("");
- $("hero").style.backgroundImage="linear-gradient(90deg,#0c111bf2 0%,#0c111bba 48%,#0c111b55 100%),radial-gradient(ellipse at 75% 30%,#713b31 0,#263b5b 32%,#101827 72%)";
- if(apiKey){try{const item=await omdbSearch(title);if(item&&item.Poster&&item.Poster!=="N/A"&&title===heroSlides[heroSlideIndex])$("hero").style.backgroundImage='linear-gradient(90deg,#0c111bf2 0%,#0c111bba 48%,#0c111b55 100%),url("'+item.Poster.replace(/"/g,"\\\"")+'")';}catch(e){}}
+ const manual=savedManual(title)||{},tmdb=savedTmdb(title)||{};
+ let imageUrl=manual.poster_url||(tmdb.poster_path?tmdbImage(tmdb.poster_path):"");
+ if(!imageUrl&&apiKey){try{const item=await omdbSearch(title);if(item&&item.Poster&&item.Poster!=="N/A")imageUrl=item.Poster;}catch(e){}}
+ if(title!==heroSlides[heroSlideIndex])return;
+ const overlay="linear-gradient(90deg,rgba(5,15,31,.94) 0%,rgba(5,18,37,.72) 48%,rgba(5,18,37,.20) 100%)";
+ $("hero").style.backgroundImage=imageUrl?overlay+',url('+JSON.stringify(imageUrl)+')':overlay+',radial-gradient(ellipse at 75% 30%,#365b80 0,#1b3555 38%,#101827 78%)';
+ $("hero").style.backgroundSize="cover";$("hero").style.backgroundPosition="center";
 }
 function startHeroSlideshow(){
  if(!titles.length)return;
